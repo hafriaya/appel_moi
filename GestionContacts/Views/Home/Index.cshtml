@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="container mx-auto px-4 py-16 fade-in">
+    <div class="text-center max-w-4xl mx-auto">
+        <!-- Hero Section -->
+        <div class="mb-12">
+            <div class="inline-block mb-6">
+                <div class="w-24 h-24 mx-auto bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl flex items-center justify-center text-white text-5xl shadow-2xl transform rotate-6 hover:rotate-0 transition-transform duration-300">
+                    <i class="fas fa-address-book"></i>
+                </div>
+            </div>
+            <h1 class="text-6xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4">
+                Welcome to GestionContacts
+            </h1>
+            <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                Your modern, intuitive contact management solution. Organize, search, and manage all your contacts in one beautiful place.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a asp-controller="Contact" asp-action="Index" class="group bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2">
+                    <i class="fas fa-users"></i>
+                    <span>View All Contacts</span>
+                    <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </a>
+                <a asp-controller="Contact" asp-action="Create" class="group bg-white hover:bg-gray-50 text-gray-800 font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border-2 border-gray-200 flex items-center justify-center space-x-2">
+                    <i class="fas fa-plus-circle text-blue-600"></i>
+                    <span>Add New Contact</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center text-white text-2xl mb-4 mx-auto shadow-lg">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Smart Search</h3>
+                <p class="text-gray-600">Quickly find contacts by name, email, or phone number with our powerful search feature.</p>
+            </div>
+
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+                <div class="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white text-2xl mb-4 mx-auto shadow-lg">
+                    <i class="fas fa-tags"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Categories</h3>
+                <p class="text-gray-600">Organize your contacts into categories like Family, Work, Friends, and more.</p>
+            </div>
+
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
+                <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center text-white text-2xl mb-4 mx-auto shadow-lg">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Easy Access</h3>
+                <p class="text-gray-600">Click to call or email directly from the contact details page.</p>
+            </div>
+        </div>
+    </div>
+</div>
