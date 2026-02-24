@@ -30,5 +30,12 @@ public class Contact
     [Display(Name = "Category")]
     [StringLength(50, ErrorMessage = "Category cannot exceed 50 characters")]
     public string Category { get; set; } = string.Empty;
+
+    [Display(Name = "Favorite")]
+    public bool IsFavorite { get; set; } = false;
+
+    [Display(Name = "Photo")]
+    [StringLength(255)]
+    public string? PhotoPath { get; set; }
 }
 
