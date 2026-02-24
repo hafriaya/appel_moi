@@ -1,0 +1,215 @@
+@{
+    ViewData["Title"] = "Premium Features Shop";
+    var features = ViewBag.Features as List<GestionContacts.Models.Feature> ?? new List<GestionContacts.Models.Feature>();
+    var offers = ViewBag.Offers as List<GestionContacts.Models.Offer> ?? new List<GestionContacts.Models.Offer>();
+    var cartCount = ViewBag.CartCount as int? ?? 0;
+    var featuresInCart = ViewBag.FeaturesInCart as HashSet<int> ?? new HashSet<int>();
+    var offersInCart = ViewBag.OffersInCart as HashSet<int> ?? new HashSet<int>();
+}
+
+<div class="container mx-auto px-4 py-8 fade-in">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <div class="inline-block mb-6">
+            <div class="w-20 h-20 mx-auto bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl flex items-center justify-center text-white text-4xl shadow-2xl transform -rotate-6 hover:rotate-0 transition-transform duration-300">
+                <i class="fas fa-store"></i>
+            </div>
+        </div>
+        <h1 class="text-5xl font-bold bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent mb-4">
+            Premium Features
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+            Supercharge your contact management with powerful add-ons
+        </p>
+    </div>
+
+    <!-- Special Offers Section -->
+    @if (offers.Any())
+    {
+        <div class="mb-16">
+            <div class="flex items-center justify-center mb-8">
+                <div class="h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent flex-1 max-w-xs"></div>
+                <h2 class="text-2xl font-bold text-gray-800 px-6 flex items-center space-x-2">
+                    <i class="fas fa-gift text-amber-500"></i>
+                    <span>Special Offers</span>
+                    <span class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse">SAVE</span>
+                </h2>
+                <div class="h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent flex-1 max-w-xs"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var offer in offers)
+                {
+                    var discount = offer.OriginalPrice > 0 ? Math.Round((1 - offer.Price / offer.OriginalPrice) * 100) : 0;
+                    var isInCart = offersInCart.Contains(offer.Id);
+                    
+                    <div class="relative bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-2xl shadow-xl border-2 border-amber-200 dark:border-amber-700 overflow-hidden card-hover">
+                        <!-- Discount Badge -->
+                        @if (discount > 0)
+                        {
+                            <div class="absolute top-4 right-4 bg-red-500 text-white text-sm font-bold px-3 py-1 rounded-full shadow-lg">
+                                -@discount%
+                            </div>
+                        }
+                        
+                        <div class="p-6">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <div class="w-14 h-14 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg">
+                                    <i class="@offer.Icon"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-800">@offer.Name</h3>
+                                    <p class="text-sm text-gray-600">@offer.Description</p>
+                                </div>
+                            </div>
+
+                            <!-- Included Features -->
+                            <div class="mb-4 bg-white/50 dark:bg-gray-800/50 rounded-xl p-4">
+                                <p class="text-xs font-semibold text-gray-500 uppercase mb-2">Includes:</p>
+                                <div class="space-y-1">
+                                    @foreach (var of in offer.OfferFeatures)
+                                    {
+                                        <div class="flex items-center text-sm text-gray-700">
+                                            <i class="fas fa-check text-green-500 mr-2"></i>
+                                            <span>@of.Feature.Name</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    @if (offer.OriginalPrice > offer.Price)
+                                    {
+                                        <span class="text-gray-400 line-through text-lg">@offer.OriginalPrice.ToString("C")</span>
+                                    }
+                                    <span class="text-3xl font-bold text-amber-600">@offer.Price.ToString("C")</span>
+                                </div>
+                                <button onclick="addOffer(@offer.Id, this)" 
+                                        class="offer-btn bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center space-x-2 @(isInCart ? "opacity-50 cursor-not-allowed" : "")"
+                                        @(isInCart ? "disabled" : "")>
+                                    <i class="fas @(isInCart ? "fa-check" : "fa-cart-plus")"></i>
+                                    <span>@(isInCart ? "In Cart" : "Add Bundle")</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Individual Features Section -->
+    <div class="mb-12">
+        <div class="flex items-center justify-center mb-8">
+            <div class="h-px bg-gradient-to-r from-transparent via-blue-400 to-transparent flex-1 max-w-xs"></div>
+            <h2 class="text-2xl font-bold text-gray-800 px-6 flex items-center space-x-2">
+                <i class="fas fa-puzzle-piece text-blue-500"></i>
+                <span>Individual Features</span>
+            </h2>
+            <div class="h-px bg-gradient-to-r from-transparent via-blue-400 to-transparent flex-1 max-w-xs"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach (var feature in features)
+            {
+                var isInCart = featuresInCart.Contains(feature.Id);
+                
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-100 overflow-hidden card-hover">
+                    <div class="p-6">
+                        <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg mb-4">
+                            <i class="@feature.Icon"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-2">@feature.Name</h3>
+                        <p class="text-sm text-gray-600 mb-4 h-12 line-clamp-2">@feature.Description</p>
+                        
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                            <span class="text-2xl font-bold text-blue-600">@feature.Price.ToString("C")</span>
+                            <button onclick="addFeature(@feature.Id, this)"
+                                    class="feature-btn p-3 rounded-xl transition-all duration-300 transform hover:scale-110 @(isInCart ? "bg-green-100 text-green-600 cursor-not-allowed" : "bg-blue-100 hover:bg-blue-200 text-blue-600")"
+                                    title="@(isInCart ? "Already in cart" : "Add to cart")"
+                                    @(isInCart ? "disabled" : "")>
+                                <i class="fas @(isInCart ? "fa-check" : "fa-plus")"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    @if (!features.Any() && !offers.Any())
+    {
+        <div class="text-center py-16">
+            <div class="w-24 h-24 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                <i class="fas fa-store-slash text-4xl text-gray-400"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">No features available</h3>
+            <p class="text-gray-600">Check back later for premium features!</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function updateCartBadge(count) {
+            const badge = document.getElementById('cartBadge');
+            const countSpan = document.getElementById('cartCount');
+            if (badge && countSpan) {
+                countSpan.textContent = count;
+                if (count > 0) {
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+
+        function addFeature(featureId, button) {
+            fetch('/Cart/AddFeature', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'featureId=' + featureId
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    button.disabled = true;
+                    button.classList.remove('bg-blue-100', 'hover:bg-blue-200', 'text-blue-600');
+                    button.classList.add('bg-green-100', 'text-green-600', 'cursor-not-allowed');
+                    button.innerHTML = '<i class="fas fa-check"></i>';
+                    button.title = 'Already in cart';
+                    updateCartBadge(data.cartCount);
+                    
+                    // Animate
+                    button.classList.add('scale-125');
+                    setTimeout(() => button.classList.remove('scale-125'), 200);
+                }
+            });
+        }
+
+        function addOffer(offerId, button) {
+            fetch('/Cart/AddOffer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'offerId=' + offerId
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    button.disabled = true;
+                    button.classList.add('opacity-50', 'cursor-not-allowed');
+                    button.innerHTML = '<i class="fas fa-check"></i> <span>In Cart</span>';
+                    updateCartBadge(data.cartCount);
+                    
+                    // Animate
+                    button.classList.add('scale-110');
+                    setTimeout(() => button.classList.remove('scale-110'), 200);
+                }
+            });
+        }
+    </script>
+}
+

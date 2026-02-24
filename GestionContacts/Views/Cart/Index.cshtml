@@ -1,0 +1,199 @@
+@{
+    ViewData["Title"] = "Shopping Cart";
+    var cartItems = ViewBag.CartItems as List<GestionContacts.Models.CartItem> ?? new List<GestionContacts.Models.CartItem>();
+    var total = ViewBag.Total as decimal? ?? 0;
+}
+
+<div class="container mx-auto px-4 py-8 fade-in">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center space-x-4 mb-4">
+            <a asp-controller="Shop" asp-action="Index" class="p-2 rounded-lg hover:bg-gray-100 transition">
+                <i class="fas fa-arrow-left text-gray-600"></i>
+            </a>
+            <div>
+                <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                    <i class="fas fa-shopping-cart text-blue-600"></i> Shopping Cart
+                </h1>
+                <p class="text-gray-600">Review your selected premium features</p>
+            </div>
+        </div>
+    </div>
+
+    @if (cartItems.Any())
+    {
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Cart Items -->
+            <div class="lg:col-span-2 space-y-4">
+                @foreach (var item in cartItems)
+                {
+                    var name = item.Feature?.Name ?? item.Offer?.Name ?? "Unknown";
+                    var description = item.Feature?.Description ?? item.Offer?.Description ?? "";
+                    var icon = item.Feature?.Icon ?? item.Offer?.Icon ?? "fas fa-star";
+                    var price = item.Feature?.Price ?? item.Offer?.Price ?? 0;
+                    var isOffer = item.Offer != null;
+                    
+                    <div class="cart-item bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-6 card-hover" data-item-id="@item.Id" data-price="@price">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg @(isOffer ? "bg-gradient-to-br from-amber-400 to-orange-500" : "bg-gradient-to-br from-blue-500 to-indigo-600")">
+                                <i class="@icon"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2">
+                                    <h3 class="text-lg font-bold text-gray-800">@name</h3>
+                                    @if (isOffer)
+                                    {
+                                        <span class="bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-1 rounded-full">BUNDLE</span>
+                                    }
+                                </div>
+                                <p class="text-sm text-gray-600 line-clamp-1">@description</p>
+                                
+                                @if (isOffer && item.Offer?.OfferFeatures != null)
+                                {
+                                    <div class="mt-2 flex flex-wrap gap-1">
+                                        @foreach (var of in item.Offer.OfferFeatures)
+                                        {
+                                            <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">@of.Feature.Name</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-gray-800">@price.ToString("C")</p>
+                            </div>
+                            <button onclick="removeItem(@item.Id, this)" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-1">
+                <div class="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-gray-100 p-6 sticky top-24">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Order Summary</h2>
+                    
+                    <div class="space-y-3 mb-6">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Items (<span id="itemCount">@cartItems.Count</span>)</span>
+                            <span id="subtotal">@total.ToString("C")</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Tax</span>
+                            <span>$0.00</span>
+                        </div>
+                        <div class="h-px bg-gray-200 my-4"></div>
+                        <div class="flex justify-between text-xl font-bold text-gray-800">
+                            <span>Total</span>
+                            <span id="total">@total.ToString("C")</span>
+                        </div>
+                    </div>
+
+                    <form asp-action="Checkout" method="post">
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2">
+                            <i class="fas fa-lock"></i>
+                            <span>Secure Checkout</span>
+                        </button>
+                    </form>
+
+                    <button onclick="clearCart()" class="w-full mt-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-xl transition-all duration-300 flex items-center justify-center space-x-2">
+                        <i class="fas fa-trash"></i>
+                        <span>Clear Cart</span>
+                    </button>
+
+                    <div class="mt-6 text-center text-sm text-gray-500">
+                        <i class="fas fa-shield-alt text-green-500 mr-1"></i>
+                        Secure payment processing
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Empty Cart -->
+        <div class="text-center py-16">
+            <div class="w-32 h-32 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                <i class="fas fa-shopping-cart text-6xl text-gray-300"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Your cart is empty</h2>
+            <p class="text-gray-600 mb-8">Explore our premium features and add some to your cart!</p>
+            <a asp-controller="Shop" asp-action="Index" class="inline-flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+                <i class="fas fa-store"></i>
+                <span>Browse Shop</span>
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function updateCartBadge(count) {
+            const badge = document.getElementById('cartBadge');
+            const countSpan = document.getElementById('cartCount');
+            if (badge && countSpan) {
+                countSpan.textContent = count;
+                if (count > 0) {
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+
+        function updateTotals() {
+            const items = document.querySelectorAll('.cart-item');
+            let total = 0;
+            items.forEach(item => {
+                total += parseFloat(item.dataset.price);
+            });
+            
+            document.getElementById('itemCount').textContent = items.length;
+            document.getElementById('subtotal').textContent = '$' + total.toFixed(2);
+            document.getElementById('total').textContent = '$' + total.toFixed(2);
+            
+            if (items.length === 0) {
+                location.reload();
+            }
+        }
+
+        function removeItem(cartItemId, button) {
+            const item = button.closest('.cart-item');
+            
+            fetch('/Cart/Remove', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'cartItemId=' + cartItemId
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    item.style.transform = 'translateX(100%)';
+                    item.style.opacity = '0';
+                    setTimeout(() => {
+                        item.remove();
+                        updateTotals();
+                        updateCartBadge(data.cartCount);
+                    }, 300);
+                }
+            });
+        }
+
+        function clearCart() {
+            if (!confirm('Are you sure you want to clear your cart?')) return;
+            
+            fetch('/Cart/Clear', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    updateCartBadge(0);
+                    location.reload();
+                }
+            });
+        }
+    </script>
+}
+

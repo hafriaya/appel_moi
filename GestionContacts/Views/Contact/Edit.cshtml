@@ -25,9 +25,40 @@
             </h2>
         </div>
 
-        <form asp-action="Edit" class="p-8 space-y-6">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data" class="p-8 space-y-6">
             <div asp-validation-summary="ModelOnly" class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded mb-6"></div>
             <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="PhotoPath" />
+            
+            <!-- Photo Upload Section -->
+            <div class="flex flex-col items-center mb-6">
+                <div id="photoPreview" class="w-32 h-32 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold shadow-xl mb-4 overflow-hidden">
+                    @if (!string.IsNullOrEmpty(Model.PhotoPath))
+                    {
+                        <img src="@Model.PhotoPath" class="w-full h-full object-cover" alt="@Model.FullName" />
+                    }
+                    else
+                    {
+                        @Model.FullName.Substring(0, 1).ToUpper()
+                    }
+                </div>
+                <div class="flex items-center space-x-3">
+                    <label class="cursor-pointer bg-white border-2 border-dashed border-gray-300 hover:border-indigo-500 rounded-xl px-4 py-2 transition-all duration-200 flex items-center space-x-2 text-gray-600 hover:text-indigo-600 text-sm">
+                        <i class="fas fa-camera"></i>
+                        <span>Change Photo</span>
+                        <input type="file" name="photo" id="photoInput" accept="image/jpeg,image/png,image/gif" class="hidden" onchange="previewPhoto(this)" />
+                    </label>
+                    @if (!string.IsNullOrEmpty(Model.PhotoPath))
+                    {
+                        <label class="cursor-pointer bg-red-50 border-2 border-red-200 hover:border-red-400 rounded-xl px-4 py-2 transition-all duration-200 flex items-center space-x-2 text-red-600 hover:text-red-700 text-sm">
+                            <i class="fas fa-trash-alt"></i>
+                            <span>Remove</span>
+                            <input type="checkbox" name="removePhoto" value="true" class="hidden" id="removePhotoCheck" onchange="handleRemovePhoto(this)" />
+                        </label>
+                    }
+                </div>
+                <p class="text-xs text-gray-500 mt-2">JPG, PNG or GIF. Max 2MB.</p>
+            </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="md:col-span-2">
@@ -100,4 +131,38 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function previewPhoto(input) {
+            const preview = document.getElementById('photoPreview');
+            // Uncheck remove photo if a new photo is selected
+            const removeCheck = document.getElementById('removePhotoCheck');
+            if (removeCheck) removeCheck.checked = false;
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover" alt="Preview" />`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        function handleRemovePhoto(checkbox) {
+            const preview = document.getElementById('photoPreview');
+            const fullName = "@Model.FullName";
+            
+            if (checkbox.checked) {
+                // Show initial letter
+                preview.innerHTML = `<span class="text-4xl font-bold">${fullName.charAt(0).toUpperCase()}</span>`;
+                // Clear file input
+                document.getElementById('photoInput').value = '';
+            } else {
+                // Restore photo if exists
+                const photoPath = "@Model.PhotoPath";
+                if (photoPath) {
+                    preview.innerHTML = `<img src="${photoPath}" class="w-full h-full object-cover" alt="${fullName}" />`;
+                }
+            }
+        }
+    </script>
 }

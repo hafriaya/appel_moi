@@ -1,9 +1,16 @@
 ﻿@{
     ViewData["Title"] = "Home Page";
+    var totalContacts = ViewBag.TotalContacts as int? ?? 0;
+    var favoritesCount = ViewBag.FavoritesCount as int? ?? 0;
+    var categoriesCount = ViewBag.CategoriesCount as int? ?? 0;
+    var familyCount = ViewBag.FamilyCount as int? ?? 0;
+    var workCount = ViewBag.WorkCount as int? ?? 0;
+    var friendsCount = ViewBag.FriendsCount as int? ?? 0;
+    var recentContacts = ViewBag.RecentContacts as List<GestionContacts.Models.Contact> ?? new List<GestionContacts.Models.Contact>();
 }
 
 <div class="container mx-auto px-4 py-16 fade-in">
-    <div class="text-center max-w-4xl mx-auto">
+    <div class="text-center max-w-5xl mx-auto">
         <!-- Hero Section -->
         <div class="mb-12">
             <div class="inline-block mb-6">
@@ -29,6 +36,71 @@
                 </a>
             </div>
         </div>
+
+        <!-- Dashboard Statistics -->
+        <div class="mb-16">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-chart-pie text-blue-600 mr-2"></i>Your Dashboard
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center text-white text-xl mb-3 mx-auto shadow-lg">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <p class="text-4xl font-bold text-gray-800 counter" data-target="@totalContacts">@totalContacts</p>
+                    <p class="text-gray-600 text-sm mt-1">Total Contacts</p>
+                </div>
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center text-white text-xl mb-3 mx-auto shadow-lg">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-4xl font-bold text-gray-800 counter" data-target="@favoritesCount">@favoritesCount</p>
+                    <p class="text-gray-600 text-sm mt-1">Favorites</p>
+                </div>
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white text-xl mb-3 mx-auto shadow-lg">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <p class="text-4xl font-bold text-gray-800 counter" data-target="@categoriesCount">@categoriesCount</p>
+                    <p class="text-gray-600 text-sm mt-1">Categories</p>
+                </div>
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-gradient-to-br from-pink-500 to-rose-600 rounded-xl flex items-center justify-center text-white text-xl mb-3 mx-auto shadow-lg">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <p class="text-4xl font-bold text-gray-800 counter" data-target="@familyCount">@familyCount</p>
+                    <p class="text-gray-600 text-sm mt-1">Family</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Contacts -->
+        @if (recentContacts.Any())
+        {
+            <div class="mb-16">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-clock text-blue-600 mr-2"></i>Recently Added
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    @foreach (var contact in recentContacts)
+                    {
+                        <a asp-controller="Contact" asp-action="Details" asp-route-id="@contact.Id" class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-lg border border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 flex items-center space-x-4 text-left">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-lg font-bold shadow-lg flex-shrink-0">
+                                @contact.FullName.Substring(0, 1).ToUpper()
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-semibold text-gray-800 truncate">@contact.FullName</h3>
+                                <p class="text-sm text-gray-600 truncate">@contact.Email</p>
+                            </div>
+                            @if (contact.IsFavorite)
+                            {
+                                <i class="fas fa-star text-yellow-500"></i>
+                            }
+                        </a>
+                    }
+                </div>
+            </div>
+        }
 
         <!-- Features Grid -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">

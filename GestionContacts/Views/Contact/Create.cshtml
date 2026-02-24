@@ -25,9 +25,22 @@
             </h2>
         </div>
 
-        <form asp-action="Create" class="p-8 space-y-6">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" class="p-8 space-y-6">
             <div asp-validation-summary="ModelOnly" class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded mb-6"></div>
             
+            <!-- Photo Upload Section -->
+            <div class="flex flex-col items-center mb-6">
+                <div id="photoPreview" class="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-4xl font-bold shadow-xl mb-4 overflow-hidden">
+                    <i class="fas fa-user"></i>
+                </div>
+                <label class="cursor-pointer bg-white border-2 border-dashed border-gray-300 hover:border-blue-500 rounded-xl px-6 py-3 transition-all duration-200 flex items-center space-x-2 text-gray-600 hover:text-blue-600">
+                    <i class="fas fa-camera"></i>
+                    <span>Upload Photo</span>
+                    <input type="file" name="photo" id="photoInput" accept="image/jpeg,image/png,image/gif" class="hidden" onchange="previewPhoto(this)" />
+                </label>
+                <p class="text-xs text-gray-500 mt-2">JPG, PNG or GIF. Max 2MB.</p>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="md:col-span-2">
                     <label asp-for="FullName" class="block text-sm font-semibold text-gray-700 mb-2 flex items-center space-x-2">
@@ -99,4 +112,16 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function previewPhoto(input) {
+            const preview = document.getElementById('photoPreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover" alt="Preview" />`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
 }
